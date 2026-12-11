@@ -1,4 +1,4 @@
-# AI-Powered Smart Nutrition Analyzer
+# Nutrition-Analyser — AI-Powered Smart Nutrition Analyzer
 
 A personalized fitness and nutrition optimization application combining a Flask REST API, SQLite persistence, machine-learning calorie/goal helpers, and Google Gemini meal image analysis with a Chart.js dashboard.
 
