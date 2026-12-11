@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | NutriLife</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <main class="auth-wrapper">
+        <div class="glass-card auth-card animate-fade">
+            <div class="auth-header">
+                <a href="/" class="brand"><i class="fas fa-leaf"></i> Nutri<span>Life</span></a>
+                <p class="auth-subtitle">Sign in to your personal nutrition dashboard</p>
+            </div>
+
+            <div id="loginAlert" class="alert" role="alert"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" class="form-control" id="email" autocomplete="email" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="rememberMe">
+                    <span>Keep me signed in</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary" id="loginBtn" style="width: 100%;">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a href="/register">Create one</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const alertBox = document.getElementById("loginAlert");
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("registered") === "1") {
+                NutriAuth.showAlert(alertBox, "Account created successfully. Please sign in.", "success");
+            } else if (params.get("expired") === "1") {
+                NutriAuth.showAlert(alertBox, "Your session expired. Please sign in again.", "info");
+            }
+
+            await NutriAuth.ensureCsrfToken();
+            const existingUser = await NutriAuth.getCurrentUser();
+            if (existingUser) {
+                window.location.href = "/";
+                return;
+            }
+
+            const form = document.getElementById("loginForm");
+            const loginBtn = document.getElementById("loginBtn");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                NutriAuth.clearAlert(alertBox);
+
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+                const rememberMe = document.getElementById("rememberMe").checked;
+
+                if (!email || !password) {
+                    NutriAuth.showAlert(alertBox, "Please enter both your email and password.", "error");
+                    return;
+                }
+
+                NutriAuth.setButtonLoading(loginBtn, true, "Signing in...", "Sign In");
+                try {
+                    await NutriAuth.apiFetch("/auth/login", {
+                        method: "POST",
+                        redirectOn401: false,
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email, password, remember_me: rememberMe }),
+                    });
+                    window.location.href = "/";
+                } catch (err) {
+                    NutriAuth.showAlert(alertBox, err.message, "error");
+                    NutriAuth.setButtonLoading(loginBtn, false, "Signing in...", "Sign In");
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
